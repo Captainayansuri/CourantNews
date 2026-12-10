@@ -14,13 +14,14 @@ import { EditorsPicksWidget } from './components/feed/EditorsPicksWidget';
 import { WeatherWidget } from './components/feed/WeatherWidget';
 import { ArticleDetail } from './components/article/ArticleDetail';
 import { SearchResults } from './components/search/SearchResults';
-import { newsService } from './services/newsService';
+import { DEFAULT_CATEGORIES, newsService } from './services/newsService';
 
 function PublicApp() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   
-  const [categories, setCategories] = useState([]);
+  const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
+  const [feedStatus, setFeedStatus] = useState('loading');
   const [articles, setArticles] = useState([]);
   const [activeCategory, setActiveCategory] = useState('home');
   
@@ -44,21 +45,31 @@ function PublicApp() {
   // Load the publicly readable data from Supabase. RLS is the security boundary.
   useEffect(() => {
     let active = true;
-    const loadInitialData = async () => {
+    const loadCategories = async () => {
       try {
-        const [nextCategories, nextArticles] = await Promise.all([
-          newsService.getCategories(),
-          newsService.getPublicArticles(),
-        ]);
+        const nextCategories = await newsService.getCategories();
         if (active) {
-          setCategories(nextCategories);
-          setArticles(nextArticles);
+          setCategories(nextCategories.length > 0 ? nextCategories : DEFAULT_CATEGORIES);
         }
       } catch (error) {
-        console.error('Unable to load public news data.', error);
+        console.error('Unable to load public news categories.', error);
       }
     };
-    loadInitialData();
+
+    const loadArticles = async () => {
+      try {
+        const nextArticles = await newsService.getPublicArticles();
+        if (active) {
+          setArticles(nextArticles);
+          setFeedStatus('ready');
+        }
+      } catch (error) {
+        if (active) setFeedStatus('error');
+      }
+    };
+
+    loadCategories();
+    loadArticles();
     return () => { active = false; };
   }, []);
 
@@ -244,19 +255,19 @@ function PublicApp() {
               )}
 
               {/* Two-Column Grid: Main Feed + Right Sidebar */}
-              <div className="gn-feed-grid">
+              <div className="gn-feed-grid" style={articles.length ? undefined : { gridTemplateColumns: "1fr" }}>
                 
                 {/* Main Feed Column */}
                 <div className="gn-feed-main-column">
                   
                   <div className="gn-home-topstories-header">
                     <h2>Top <span className="gn-highlight-word">stories</span></h2>
-                    <button className="gn-view-all-btn" onClick={() => handleSelectCategory('home')}>
-                      See more headlines
-                    </button>
                   </div>
 
-                  {/* Lead Top Story Card */}
+                  {feedStatus === 'loading' && <p role="status">Loading headlines…</p>}
+                  {feedStatus === 'error' && <p role="alert">Headlines could not load. <button onClick={() => window.location.reload()}>Retry</button></p>}
+                  {feedStatus === 'ready' && !categoryArticles.length && <p>No stories have been published here yet.</p>}
+
                   {featuredArticle && (
                     <TopStoryCard
                       article={featuredArticle}
@@ -334,12 +345,12 @@ function PublicApp() {
                 </div>
 
                 {/* Right Column Sidebar */}
-                <div className="gn-feed-right-column">
+                {articles.length > 0 && <div className="gn-feed-right-column">
                   <EditorsPicksWidget
                     articles={articles}
                     onOpenArticle={handleOpenArticle}
                   />
-                </div>
+                </div>}
 
               </div>
             </div>

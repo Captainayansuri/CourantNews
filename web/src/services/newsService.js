@@ -1,5 +1,18 @@
 import { supabase } from './supabase';
 
+export const DEFAULT_CATEGORIES = [
+  { id: 'home', name: 'Home', slug: 'home', icon: 'Home' },
+  { id: 'world', name: 'World', slug: 'world', icon: 'Globe' },
+  { id: 'national', name: 'National', slug: 'national', icon: 'Flag' },
+  { id: 'business', name: 'Business', slug: 'business', icon: 'Briefcase' },
+  { id: 'technology', name: 'Technology', slug: 'technology', icon: 'Cpu' },
+  { id: 'entertainment', name: 'Entertainment', slug: 'entertainment', icon: 'Film' },
+  { id: 'sports', name: 'Sports', slug: 'sports', icon: 'Trophy' },
+  { id: 'science', name: 'Science', slug: 'science', icon: 'Atom' },
+  { id: 'health', name: 'Health', slug: 'health', icon: 'HeartPulse' },
+  { id: 'opinion', name: 'Opinion', slug: 'opinion', icon: 'MessageSquare' },
+];
+
 const publicArticleFields = `
   id, title, slug, excerpt, body, hero_image, caption, category, tags, status,
   published_at, updated_at, byline, reading_time, featured_flag, breaking_flag,

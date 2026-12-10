@@ -30,6 +30,7 @@ export const EditorsPicksWidget = ({ articles = [], onOpenArticle }) => {
       </div>
 
       <div className="gn-widget-list">
+        {!displayList.length && <p>No stories selected yet.</p>}
         {displayList.slice(0, 5).map((art, idx) => (
           <div key={art.id} className="gn-widget-item">
             <span className="gn-rank-num">{idx + 1}</span>
