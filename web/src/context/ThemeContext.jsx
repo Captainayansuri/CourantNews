@@ -5,20 +5,12 @@ const STORAGE_KEY = 'courantnews-theme';
 
 const getStoredTheme = () => {
   const saved = localStorage.getItem(STORAGE_KEY);
-  return ['light', 'dark', 'system'].includes(saved) ? saved : 'system';
+  return ['light', 'dark'].includes(saved) ? saved : 'light';
 };
 
 export const ThemeProvider = ({ children }) => {
   const [theme, setTheme] = useState(getStoredTheme);
-  const [systemDark, setSystemDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches);
-  const resolvedTheme = theme === 'system' ? (systemDark ? 'dark' : 'light') : theme;
-
-  useEffect(() => {
-    const query = window.matchMedia('(prefers-color-scheme: dark)');
-    const update = (event) => setSystemDark(event.matches);
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
+  const resolvedTheme = theme;
 
   useEffect(() => {
     document.documentElement.dataset.theme = resolvedTheme;

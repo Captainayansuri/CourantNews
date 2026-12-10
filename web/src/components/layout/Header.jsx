@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Search, Menu, X, Sun, Moon, Monitor } from 'lucide-react';
+import { Search, Menu, X, Sun, Moon } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 
 export const Header = ({
@@ -80,10 +80,10 @@ export const Header = ({
   };
 
   const cycleMobileTheme = () => {
-    setTheme(theme === 'light' ? 'dark' : theme === 'dark' ? 'system' : 'light');
+    setTheme(theme === 'light' ? 'dark' : 'light');
   };
 
-  const MobileThemeIcon = theme === 'dark' ? Moon : theme === 'system' ? Monitor : Sun;
+  const MobileThemeIcon = theme === 'dark' ? Moon : Sun;
 
   return (
     <header className="gn-header">
@@ -166,7 +166,6 @@ export const Header = ({
         <div className="gn-theme-switcher" aria-label="Color theme">
           <button className={theme === 'light' ? 'active' : ''} onClick={() => setTheme('light')} title="Light theme" aria-label="Light theme"><Sun size={16} /></button>
           <button className={theme === 'dark' ? 'active' : ''} onClick={() => setTheme('dark')} title="Dark theme" aria-label="Dark theme"><Moon size={16} /></button>
-          <button className={theme === 'system' ? 'active' : ''} onClick={() => setTheme('system')} title="Use system theme" aria-label="Use system theme"><Monitor size={16} /></button>
         </div>
         <button className="gn-mobile-theme-toggle" onClick={cycleMobileTheme} title={`Theme: ${theme}. Tap to change`} aria-label={`Theme: ${theme}. Tap to change`}>
           <MobileThemeIcon size={19} />
